@@ -3,10 +3,6 @@ package com.example.datastructurehw.model;
 import java.io.Serializable;
 import java.math.BigDecimal;
 
-/**
- * Đại diện cho 1 item trong giỏ hàng
- * Bao gồm Product + số lượng
- */
 public class CartItem implements Serializable {
     private static final long serialVersionUID = 1L;
 
@@ -21,15 +17,9 @@ public class CartItem implements Serializable {
         this.quantity = quantity;
     }
 
-    /**
-     * Tính tổng tiền của item này
-     * @return price * quantity
-     */
     public BigDecimal getSubtotal() {
         return product.getPrice().multiply(BigDecimal.valueOf(quantity));
     }
-
-    // Getters and Setters
     public Product getProduct() {
         return product;
     }
