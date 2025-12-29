@@ -172,12 +172,6 @@ public class ProductDAO {
         return false;
     }
 
-    /**
-     * Xóa sản phẩm
-     * Big-O: O(1) - DELETE với WHERE id = ?
-     *
-     * CACHE INVALIDATION: Xóa khỏi cache
-     */
     public boolean delete(Integer id) throws SQLException {
         String sql = "DELETE FROM products WHERE id = ?";
 
@@ -189,7 +183,6 @@ public class ProductDAO {
             int affectedRows = pstmt.executeUpdate();
 
             if (affectedRows > 0) {
-                // XÓA KHỎI CACHE
                 cache.remove(id);
                 System.out.println("Deleted + Removed from Cache: Product ID " + id);
                 return true;
@@ -199,9 +192,6 @@ public class ProductDAO {
         return false;
     }
 
-    /**
-     * Helper method: Trích xuất Product từ ResultSet
-     */
     private Product extractProductFromResultSet(ResultSet rs) throws SQLException {
         return new Product(
                 rs.getInt("id"),
@@ -211,18 +201,11 @@ public class ProductDAO {
         );
     }
 
-    /**
-     * Xóa toàn bộ cache (dùng khi cần refresh dữ liệu)
-     * Thường gọi sau khi import/sync dữ liệu từ nguồn khác
-     */
     public void clearCache() {
         cache.clear();
         System.out.println("Cache cleared");
     }
 
-    /**
-     * Lấy số lượng items trong cache (dùng cho monitoring/debug)
-     */
     public int getCacheSize() {
         return cache.size();
     }

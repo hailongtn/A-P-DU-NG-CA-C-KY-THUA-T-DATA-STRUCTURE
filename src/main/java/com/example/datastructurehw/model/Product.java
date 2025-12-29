@@ -3,10 +3,6 @@ package com.example.datastructurehw.model;
 import java.io.Serializable;
 import java.math.BigDecimal;
 
-/**
- * JavaBean đại diện cho sản phẩm
- * Implements Serializable để có thể lưu vào session
- */
 public class Product implements Serializable {
     private static final long serialVersionUID = 1L;
 
@@ -15,11 +11,9 @@ public class Product implements Serializable {
     private BigDecimal price;
     private String description;
 
-    // Constructor mặc định (bắt buộc cho JavaBean)
     public Product() {
     }
 
-    // Constructor đầy đủ tham số
     public Product(Integer id, String name, BigDecimal price, String description) {
         this.id = id;
         this.name = name;
@@ -27,14 +21,13 @@ public class Product implements Serializable {
         this.description = description;
     }
 
-    // Constructor không có id (dùng khi insert)
     public Product(String name, BigDecimal price, String description) {
         this.name = name;
         this.price = price;
         this.description = description;
     }
 
-    // Getters and Setters
+
     public Integer getId() {
         return id;
     }

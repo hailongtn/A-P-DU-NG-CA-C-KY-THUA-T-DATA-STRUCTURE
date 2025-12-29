@@ -68,10 +68,6 @@ public class CartServlet extends HttpServlet {
         }
     }
 
-    /**
-     * Lấy hoặc tạo giỏ hàng từ session
-     * Big-O: O(1) - truy cập session attribute
-     */
     private Cart getCart(HttpServletRequest request) {
         HttpSession session = request.getSession();
         Cart cart = (Cart) session.getAttribute("cart");
@@ -84,74 +80,55 @@ public class CartServlet extends HttpServlet {
         return cart;
     }
 
-    /**
-     * ACTION: add - Thêm sản phẩm vào giỏ
-     * Big-O: O(1) - findById có cache + Cart.addItem là O(1)
-     */
     private void addToCart(HttpServletRequest request, HttpServletResponse response)
             throws SQLException, IOException {
 
         Integer productId = Integer.parseInt(request.getParameter("id"));
-        int quantity = 1; // Mặc định thêm 1
+        int quantity = 1;
 
         String quantityParam = request.getParameter("quantity");
         if (quantityParam != null) {
             quantity = Integer.parseInt(quantityParam);
         }
 
-        // Lấy sản phẩm từ DAO (có thể từ cache)
         Product product = productDAO.findById(productId);
 
         if (product != null) {
             Cart cart = getCart(request);
-            cart.addItem(product, quantity); // O(1)
+            cart.addItem(product, quantity);
         }
 
-        // Redirect về trang trước hoặc giỏ hàng
         String referer = request.getHeader("Referer");
         response.sendRedirect(referer != null ? referer : "cart?action=view");
     }
 
-    /**
-     * ACTION: remove - Xóa sản phẩm khỏi giỏ
-     * Big-O: O(1) - Cart.removeItem
-     */
     private void removeFromCart(HttpServletRequest request, HttpServletResponse response)
             throws IOException {
 
         Integer productId = Integer.parseInt(request.getParameter("id"));
 
         Cart cart = getCart(request);
-        cart.removeItem(productId); // O(1)
+        cart.removeItem(productId);
 
         response.sendRedirect("cart?action=view");
     }
 
-    /**
-     * ACTION: update - Cập nhật số lượng nhiều sản phẩm
-     * Big-O: O(k) - k là số sản phẩm được cập nhật
-     */
     private void updateCart(HttpServletRequest request, HttpServletResponse response)
             throws IOException {
 
         Cart cart = getCart(request);
 
-        // Duyệt tất cả parameter "quantity_<productId>"
         request.getParameterMap().forEach((key, values) -> {
             if (key.startsWith("quantity_")) {
                 Integer productId = Integer.parseInt(key.substring(9));
                 int quantity = Integer.parseInt(values[0]);
-                cart.updateQuantity(productId, quantity); // O(1) mỗi lần
+                cart.updateQuantity(productId, quantity);
             }
         });
 
         response.sendRedirect("cart?action=view");
     }
 
-    /**
-     * ACTION: clear - Xóa toàn bộ giỏ hàng
-     * Big-O: O(1)
-     */
     private void clearCart(HttpServletRequest request, HttpServletResponse response)
             throws IOException {
 
@@ -161,13 +138,9 @@ public class CartServlet extends HttpServlet {
         response.sendRedirect("cart?action=view");
     }
 
-    /**
-     * ACTION: view - Hiển thị giỏ hàng
-     */
     private void viewCart(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
-        // Cart đã có trong session, JSP sẽ đọc trực tiếp
         request.getRequestDispatcher("/WEB-INF/views/cart.jsp")
                 .forward(request, response);
     }
